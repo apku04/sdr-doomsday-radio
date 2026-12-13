@@ -332,6 +332,7 @@ class Controller:
                 "squelch_open": rx.running and rx.squelch_open,
                 "activity": rx.activity(),
                 "level_db": None if rx.level_db is None else round(rx.level_db, 1),
+                "noise_db": None if rx.noise_db is None else round(rx.noise_db, 1),
                 "gain": self.gain[self.band],
                 "volume": self.volume,
                 "preset": preset,

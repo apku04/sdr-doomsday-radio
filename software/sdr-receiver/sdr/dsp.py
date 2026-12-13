@@ -4,6 +4,13 @@ Signal chain (per block of uint8 I/Q from the dongle):
   to complex -> mix the wanted channel from the tuning offset down to 0 Hz
   -> low-pass + decimate (channel filter) -> channel power in dBFS (signal meter / squelch)
   -> FM discriminator -> [WFM: 50 us de-emphasis] -> audio low-pass + decimate -> int16 PCM
+  NFM also: high-pass the discriminator output above the voice band -> noise_db (noise squelch).
+
+Noise squelch: with no FM signal on the channel the discriminator puts out full-band hiss
+(noise_db about -5 dB). A real FM carrier "quiets" it: everything above the speech band drops
+(-14 dB at 5 dB SNR, -22 dB at 10 dB, -32 dB at 20 dB). Wideband / off-channel bursts (ISM
+gadgets, LoRa chirps, data FSK) raise the channel power but leave noise_db at the hiss level,
+so a power squelch opens on them and a noise squelch does not.
 
 The dongle is tuned `offset_hz` away from the wanted frequency so the RTL2832's DC
 spike falls outside the channel filter.
@@ -46,6 +53,10 @@ MODES = {
 }
 
 
+NOISE_HP_HZ = 5_000   # noise squelch looks at the discriminator output above this (speech < 3.4 kHz)
+NOISE_HP_TAPS = 31
+
+
 class Demodulator:
     def __init__(self, mode):
         p = MODES[mode]
@@ -72,6 +83,13 @@ class Demodulator:
             self.deemph = FirDecimator((h / h.sum()).astype(np.float32), 1, np.float32)
         else:
             self.deemph = None
+        self.noise_db = None
+        if mode == "nfm":
+            hp = -lowpass(NOISE_HP_TAPS, NOISE_HP_HZ, fs1)
+            hp[NOISE_HP_TAPS // 2] += 1.0   # delta - low-pass = high-pass
+            self.noise_hp = FirDecimator(hp.astype(np.float32), 1, np.float32)
+        else:
+            self.noise_hp = None
 
     def process(self, raw):
         """raw: uint8 buffer of block_bytes. Returns (int16 PCM bytes, channel power dBFS)."""
@@ -86,6 +104,9 @@ class Demodulator:
         d[0] = np.angle(y[0] * np.conj(self.prev))
         d[1:] = np.angle(y[1:] * np.conj(y[:-1]))
         self.prev = y[-1]
+        if self.noise_hp is not None:
+            h = self.noise_hp(d)            # rad/sample, before the audio gain
+            self.noise_db = float(10 * np.log10(np.mean(h * h) + 1e-12))
         d *= self.fm_gain
         if self.deemph is not None:
             d = self.deemph(d)

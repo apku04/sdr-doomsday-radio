@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 
 STALL_S = 3.0
 SQUELCH_HYST_DB = 2.0
+NOISE_HYST_DB = 3.0    # noise squelch closes at threshold + this (opens at the threshold)
 SQUELCH_HANG_S = 0.4   # keep the squelch open this long after the level drops (no choppy speech)
 
 
@@ -69,6 +70,7 @@ class Receiver:
         self.running = False
         self.sample_rate = MODES["nfm"]["fs"] // (MODES["nfm"]["decim1"] * MODES["nfm"]["decim2"])
         self.level_db = None
+        self.noise_db = None
         self.squelch_open = False
         self._open_until = 0.0
         self.last_block = 0.0
@@ -160,6 +162,7 @@ class Receiver:
             self.squelch_open = squelch_db is None
             self._open_until = 0.0
             self.level_db = None
+            self.noise_db = None
             self.retune_at = time.monotonic()
             self.running = True
             self.error = None
@@ -178,6 +181,7 @@ class Receiver:
             self.tuning = None
             self.squelch_open = False
             self.level_db = None
+            self.noise_db = None
             if self._dev is not None and self._usb_thread and self._usb_thread.is_alive():
                 self._dev.cancel_async()
                 self._usb_thread.join(timeout=3)
@@ -210,13 +214,19 @@ class Receiver:
                 continue
             self.blocks += 1
             self.level_db = db
+            self.noise_db = dm.noise_db
             sq = tuning["squelch_db"]
             now = time.monotonic()
             if sq is None:
                 self.squelch_open = True
             else:
                 thresh = sq - SQUELCH_HYST_DB if self.squelch_open else sq
-                if db >= thresh:
+                # noise squelch (NFM): also require the FM hiss to drop, i.e. a real FM signal
+                nsq = self.cfg.get("noise_squelch_db")
+                quiet = True
+                if nsq is not None and dm.noise_db is not None:
+                    quiet = dm.noise_db <= (nsq + NOISE_HYST_DB if self.squelch_open else nsq)
+                if db >= thresh and quiet:
                     self._open_until = now + SQUELCH_HANG_S
                 self.squelch_open = now < self._open_until
             if self.squelch_open:
@@ -280,7 +290,8 @@ class Receiver:
             return len(self._listeners)
 
     def activity(self):
-        """True while the squelch is open (channel power above the threshold)."""
+        """True while the squelch is open (channel power above the threshold and, with the
+        noise squelch on, the FM hiss quieted)."""
         return self.running and self.squelch_open and bool(self.tuning) and self.tuning["squelch_db"] is not None
 
     @property

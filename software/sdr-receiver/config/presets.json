@@ -254,6 +254,94 @@
       "notes": ""
     },
     {
+      "id": "u-pmr1",
+      "name": "PMR446 ch 1",
+      "band": "uhf",
+      "freq_mhz": 446.00625,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr2",
+      "name": "PMR446 ch 2",
+      "band": "uhf",
+      "freq_mhz": 446.01875,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr3",
+      "name": "PMR446 ch 3",
+      "band": "uhf",
+      "freq_mhz": 446.03125,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr4",
+      "name": "PMR446 ch 4",
+      "band": "uhf",
+      "freq_mhz": 446.04375,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr5",
+      "name": "PMR446 ch 5",
+      "band": "uhf",
+      "freq_mhz": 446.05625,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr6",
+      "name": "PMR446 ch 6",
+      "band": "uhf",
+      "freq_mhz": 446.06875,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr7",
+      "name": "PMR446 ch 7",
+      "band": "uhf",
+      "freq_mhz": 446.08125,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
+      "id": "u-pmr8",
+      "name": "PMR446 ch 8",
+      "band": "uhf",
+      "freq_mhz": 446.09375,
+      "digital": null,
+      "verification": "unverified",
+      "enabled": true,
+      "source": "PMR446 channel plan: ch 1 = 446.00625 MHz, ch n = +12.5 kHz each",
+      "notes": "Licence-free walkie-talkies (workers, farmers, hunters, kids). Ch 1 = the Nedis test set."
+    },
+    {
       "id": "f-102400",
       "name": "102.4 MHz (station not identified)",
       "band": "fm",

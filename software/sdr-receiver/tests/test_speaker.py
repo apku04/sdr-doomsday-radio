@@ -33,6 +33,11 @@ class SpeakerTest(unittest.TestCase):
         out = np.frombuffer(speaker.apply_volume(pcm, 0), dtype="<i2")
         self.assertEqual(out.tolist(), [0, 0, 0])
 
+    def test_mono_on_left_channel_only(self):
+        pcm = np.array([1, -2, 3], dtype="<i2").tobytes()
+        out = np.frombuffer(speaker.to_stereo(pcm), dtype="<i2")
+        self.assertEqual(out.tolist(), [1, 0, -2, 0, 3, 0])
+
     def test_cards_parsed(self):
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as f:
             f.write(CARDS)

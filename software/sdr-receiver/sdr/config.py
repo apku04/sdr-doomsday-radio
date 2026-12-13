@@ -49,6 +49,9 @@ def load_settings(path=CONFIG_DIR / "settings.json"):
 
     if set(s["band_order"]) != set(s["bands"]) or s["initial_band"] not in s["bands"]:
         raise ConfigError("band_order/initial_band do not match bands")
+    nsq = s["receiver"].get("noise_squelch_db")
+    if nsq is not None and not (isinstance(nsq, (int, float)) and -40 <= nsq <= 0):
+        raise ConfigError("receiver.noise_squelch_db must be null (off) or -40..0 dB")
     cmd = s["receiver"].get("usb_power_cycle")
     if cmd is not None and not (isinstance(cmd, list) and all(isinstance(a, str) for a in cmd)):
         raise ConfigError("receiver.usb_power_cycle must be a list of strings or null")

@@ -1,6 +1,6 @@
 """Local audio out: plays the receiver audio on the Pi itself (USB speaker, else the 3.5 mm jack).
 
-A listener like a browser client, fed into `aplay` (raw S16_LE mono; ALSA plughw resamples
+A listener like a browser client, fed into `aplay` (raw S16_LE, mono on the left channel only; ALSA plughw resamples
 16 kHz NFM / 32 kHz WFM to whatever the device wants). Volume / mute = Controller.volume,
 the same curve as the web UI. Silence is written while the squelch is closed so the device
 never underruns. Devices are tried in settings order; when a preferred device appears
@@ -33,6 +33,18 @@ def apply_volume(pcm, gain):
         return pcm
     a = np.frombuffer(pcm, dtype="<i2").astype(np.float32) * gain
     return np.clip(a, -32768, 32767).astype("<i2").tobytes()
+
+
+def to_stereo(pcm):
+    """Mono S16 -> left channel only, right silent.
+
+    The panel's mono PAM8302 amp hangs between tip (L) and ring (R), i.e. it hears L - R:
+    the same sample on both channels cancels to near silence. Left-only plays at full
+    level with that wiring and also with the amp's A- on ground."""
+    a = np.frombuffer(pcm, dtype="<i2")
+    out = np.zeros(2 * len(a), dtype="<i2")
+    out[0::2] = a
+    return out.tobytes()
 
 
 def present_cards(path="/proc/asound/cards"):
@@ -88,7 +100,7 @@ class Speaker:
             subprocess.run(["amixer", "-q", "-c", c, "sset", "PCM", f"{self.mixer_percent}%"],
                            capture_output=True, timeout=5)
         self.proc = subprocess.Popen(
-            ["aplay", "-q", "-D", device, "-t", "raw", "-f", "S16_LE", "-c", "1", "-r", str(rate),
+            ["aplay", "-q", "-D", device, "-t", "raw", "-f", "S16_LE", "-c", "2", "-r", str(rate),
              f"--buffer-time={self.buffer_us}"],
             stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.device, self.rate = device, rate
@@ -158,6 +170,6 @@ class Speaker:
                 pcm = bytes(int(rate * CHUNK_S) * 2)
             else:
                 pcm = apply_volume(pcm, volume_gain(self.ctl.volume))
-            self._write(pcm)
+            self._write(to_stereo(pcm))
         self._close()
         self.rx.unsubscribe(self._listener)
